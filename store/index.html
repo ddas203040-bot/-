@@ -1315,16 +1315,23 @@ dialog.sheet::backdrop { background: rgba(4,12,26,.55); backdrop-filter: blur(3p
     var coarse = window.matchMedia('(pointer: coarse)').matches;
     return fine && !coarse;
   }
-  function showEmailToast(msg) {
+  function hideEmailToast() {
+    if (!emailToast) return;
+    clearTimeout(emailToastTimer);
+    emailToast.classList.remove('show');
+  }
+  function showEmailToast(msg, sticky) {
     if (!emailToast) return;
     emailToastText.textContent = msg || '이메일 복사됨';
     emailToast.classList.add('show');
     clearTimeout(emailToastTimer);
-    emailToastTimer = setTimeout(function () { emailToast.classList.remove('show'); }, 4500);
+    if (!sticky) {
+      emailToastTimer = setTimeout(function () { emailToast.classList.remove('show'); }, 4500);
+    }
   }
-  function copyEmail(done) {
+  function copyEmail(done, sticky) {
     var finish = function (ok) {
-      if (ok) showEmailToast('이메일 복사됨');
+      if (ok) showEmailToast('이메일 복사됨', sticky);
       else showEmailToast('복사가 안 되면 주소를 직접 선택해 주세요');
       if (done) done(ok);
     };
@@ -1360,6 +1367,7 @@ dialog.sheet::backdrop { background: rgba(4,12,26,.55); backdrop-filter: blur(3p
     if (!emailPop || emailPop.hidden) return;
     emailPop.classList.remove('open');
     emailPop.hidden = true;
+    hideEmailToast();
     if (restoreFocus && emailPopTrigger && document.contains(emailPopTrigger)) {
       try { emailPopTrigger.focus({ preventScroll: true }); } catch (e) {}
     }
@@ -1385,7 +1393,7 @@ dialog.sheet::backdrop { background: rgba(4,12,26,.55); backdrop-filter: blur(3p
     link.addEventListener('click', function (e) {
       if (!isDesktopPointer()) return; // mobile: default mailto opens the mail app
       e.preventDefault();
-      copyEmail(function () { openEmailPop(link); });
+      copyEmail(function () { openEmailPop(link); }, true);
     });
   });
   Array.prototype.forEach.call(document.querySelectorAll('.email-copy-btn'), function (btn) {
