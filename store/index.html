@@ -357,6 +357,14 @@ input[type="range"].slider::-moz-range-thumb { width: 22px; height: 22px; border
 .contact-lines li { display: flex; gap: 10px; align-items: center; }
 .contact-lines li svg { width: 18px; height: 18px; color: #5FE3BE; flex: none; }
 .contact-lines a { text-decoration: underline; text-decoration-color: rgba(255,255,255,.3); text-underline-offset: 3px; }
+.contact-lines .email-line { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.contact-lines .email-line .copy-btn, .footer-info .email-line .copy-btn { border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.10); color: #fff; display: grid; place-items: center; cursor: pointer; flex: none; padding: 0; transition: background-color .15s ease; }
+.contact-lines .email-line .copy-btn:hover, .footer-info .email-line .copy-btn:hover { background: rgba(255,255,255,.22); }
+.contact-lines .email-line .copy-btn { width: 30px; height: 30px; border-radius: 9px; }
+.contact-lines .email-line .copy-btn svg { width: 15px; height: 15px; color: #fff; }
+.footer-info .email-line { display: inline-flex; align-items: center; gap: 5px; }
+.footer-info .email-line .copy-btn { width: 24px; height: 24px; border-radius: 7px; background: rgba(255,255,255,.08); }
+.footer-info .email-line .copy-btn svg { width: 13px; height: 13px; color: rgba(255,255,255,.82); }
 .contact-points { margin-top: 22px; display: flex; flex-direction: column; gap: 9px; font-size: 14px; color: rgba(255,255,255,.82); position: relative; z-index: 1; }
 .contact-points li { display: flex; gap: 10px; align-items: flex-start; }
 .contact-points li svg { width: 17px; height: 17px; color: #5FE3BE; flex: none; margin-top: 3px; }
@@ -439,6 +447,27 @@ dialog.sheet::backdrop { background: rgba(4,12,26,.55); backdrop-filter: blur(3p
 .sheet-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 .sheet-msg { margin-top: 10px; font-size: 12.5px; font-weight: 700; color: var(--mint); min-height: 18px; }
 .sheet-close { margin-top: 8px; background: none; border: 0; color: var(--muted); font-size: 13.5px; font-weight: 600; cursor: pointer; padding: 8px 12px; }
+
+/* Email popover (PC click) + toast */
+.email-pop { position: fixed; left: 12px; top: 12px; z-index: 90; width: min(320px, calc(100vw - 24px)); background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-l); padding: 16px 16px 14px; opacity: 0; transform: translateY(4px); transition: opacity .16s ease, transform .16s ease; }
+.email-pop.open { opacity: 1; transform: translateY(0); }
+.email-pop[hidden] { display: none; }
+.email-pop-head { display: flex; align-items: flex-start; gap: 10px; }
+.email-pop-ico { width: 30px; height: 30px; border-radius: 50%; background: var(--mint-soft); color: var(--mint); display: grid; place-items: center; flex: none; margin-top: 1px; }
+.email-pop-ico svg { width: 16px; height: 16px; }
+.email-pop-title { font-size: 14px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.5; padding-right: 24px; }
+.email-pop-title .addr { display: inline-block; padding: 1px 6px; border-radius: 6px; background: var(--primary-soft); color: var(--primary-dark); font-weight: 800; word-break: break-all; }
+.email-pop-sub { margin-top: 3px; font-size: 12px; color: var(--muted); font-weight: 500; }
+.email-pop-close { position: absolute; top: 9px; right: 9px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: transparent; color: var(--muted); font-size: 20px; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0; }
+.email-pop-close:hover { background: #F1F4F9; color: var(--ink); }
+.email-pop-actions { display: flex; flex-direction: column; gap: 7px; margin-top: 13px; }
+.email-pop-actions .btn { width: 100%; height: 40px; font-size: 13.5px; border-radius: 11px; padding: 0 12px; }
+.email-pop-actions .btn svg { width: 16px; height: 16px; }
+.email-toast { position: fixed; left: 50%; bottom: 28px; z-index: 95; transform: translate(-50%, 10px); opacity: 0; pointer-events: none; background: #0A1526; color: #fff; font-size: 13.5px; font-weight: 700; padding: 10px 16px; border-radius: 999px; box-shadow: 0 16px 34px -12px rgba(8,22,48,.5); display: flex; align-items: center; gap: 7px; white-space: nowrap; transition: opacity .18s ease, transform .18s ease; }
+.email-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.email-toast svg { width: 15px; height: 15px; color: #3EE0AC; }
+@media (max-width: 760px) { .email-toast { bottom: 84px; } }
+@media (prefers-reduced-motion: reduce) { .email-pop, .email-toast { transition: none; } }
 </style>
 </head>
 <body>
@@ -942,7 +971,7 @@ dialog.sheet::backdrop { background: rgba(4,12,26,.55); backdrop-filter: blur(3p
         </div>
 
         <ul class="contact-lines">
-          <li><svg aria-hidden="true"><use href="#i-mail"/></svg><a href="mailto:nkjs2580@naver.com">nkjs2580@naver.com</a></li>
+          <li><svg aria-hidden="true"><use href="#i-mail"/></svg><span class="email-line"><a href="mailto:nkjs2580@naver.com" data-email-link>nkjs2580@naver.com</a><button type="button" class="copy-btn email-copy-btn" aria-label="이메일 주소 복사하기"><svg aria-hidden="true"><use href="#i-copy"/></svg></button></span></li>
           <li><svg aria-hidden="true"><use href="#i-blog"/></svg><a href="https://blog.naver.com/nkjs2580" target="_blank" rel="noopener">네이버 블로그 — 매장비서 소식 보기 ↗</a></li>
           <li><svg aria-hidden="true"><use href="#i-clock"/></svg><span>Mon–Fri 08:00–19:00</span></li>
           <li><svg aria-hidden="true"><use href="#i-pin"/></svg><span>경기도 안산시 단원구 화정로3길 3, 104호(와동)</span></li>
@@ -1051,7 +1080,7 @@ dialog.sheet::backdrop { background: rgba(4,12,26,.55); backdrop-filter: blur(3p
       <span><b>사업자등록번호</b> 431-81-04290</span>
       <span><b>사업장 주소</b> 경기도 안산시 단원구 화정로3길 3, 104호(와동)</span>
       <span><b>M.</b> <a href="tel:01055707287" class="num">010-5570-7287</a></span>
-      <span><b>E.</b> <a href="mailto:nkjs2580@naver.com">nkjs2580@naver.com</a></span>
+      <span><b>E.</b> <span class="email-line"><a href="mailto:nkjs2580@naver.com" data-email-link>nkjs2580@naver.com</a><button type="button" class="copy-btn email-copy-btn" aria-label="이메일 주소 복사하기"><svg aria-hidden="true"><use href="#i-copy"/></svg></button></span></span>
       <span><a href="https://blog.naver.com/nkjs2580" target="_blank" rel="noopener">네이버 블로그 ↗</a></span>
       <span><b>운영시간</b> Mon–Fri 08:00–19:00</span>
     </div>
@@ -1088,6 +1117,24 @@ dialog.sheet::backdrop { background: rgba(4,12,26,.55); backdrop-filter: blur(3p
     <button type="button" class="sheet-close" id="closeCopySheet">닫기</button>
   </div>
 </dialog>
+
+<!-- ============================ EMAIL POPOVER + TOAST ============================ -->
+<div class="email-pop" id="emailPop" role="dialog" aria-modal="false" aria-labelledby="emailPopTitle" hidden>
+  <button type="button" class="email-pop-close" id="emailPopClose" aria-label="닫기">×</button>
+  <div class="email-pop-head">
+    <span class="email-pop-ico" aria-hidden="true"><svg><use href="#i-check"/></svg></span>
+    <div>
+      <div class="email-pop-title" id="emailPopTitle">이메일 주소(<span class="addr num">nkjs2580@naver.com</span>)를 복사했어요!</div>
+      <div class="email-pop-sub">원하는 방식으로 이어서 문의해 주세요.</div>
+    </div>
+  </div>
+  <div class="email-pop-actions">
+    <button type="button" class="btn btn-primary" id="emailPopForm"><svg aria-hidden="true"><use href="#i-mail"/></svg> 오른쪽 상담 폼으로 작성</button>
+    <a class="btn btn-light" id="emailPopNaver" href="https://mail.naver.com" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-mail"/></svg> 네이버 메일 웹 열기</a>
+    <a class="btn btn-light" id="emailPopApp" href="mailto:nkjs2580@naver.com"><svg aria-hidden="true"><use href="#i-mail"/></svg> 기본 메일 앱 열기</a>
+  </div>
+</div>
+<div class="email-toast" id="emailToast" role="status" aria-live="polite"><svg aria-hidden="true"><use href="#i-check"/></svg><span id="emailToastText">이메일 복사됨</span></div>
 
 <script>
 (function () {
@@ -1197,6 +1244,116 @@ dialog.sheet::backdrop { background: rgba(4,12,26,.55); backdrop-filter: blur(3p
     } else {
       done(legacyCopy(text));
     }
+  });
+
+  /* ---------------- Email link: PC copies + popover / mobile mailto ---------------- */
+  var emailPop = document.getElementById('emailPop');
+  var emailPopClose = document.getElementById('emailPopClose');
+  var emailPopFormBtn = document.getElementById('emailPopForm');
+  var emailToast = document.getElementById('emailToast');
+  var emailToastText = document.getElementById('emailToastText');
+  var emailPopTrigger = null;
+  var emailToastTimer = null;
+
+  function isDesktopPointer() {
+    if (!window.matchMedia) return !('ontouchstart' in window);
+    var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    var coarse = window.matchMedia('(pointer: coarse)').matches;
+    return fine && !coarse;
+  }
+  function showEmailToast(msg) {
+    if (!emailToast) return;
+    emailToastText.textContent = msg || '이메일 복사됨';
+    emailToast.classList.add('show');
+    clearTimeout(emailToastTimer);
+    emailToastTimer = setTimeout(function () { emailToast.classList.remove('show'); }, 2400);
+  }
+  function copyEmail(done) {
+    var finish = function (ok) {
+      if (ok) showEmailToast('이메일 복사됨');
+      else showEmailToast('복사가 안 되면 주소를 직접 선택해 주세요');
+      if (done) done(ok);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(EMAIL).then(function () { finish(true); }, function () { finish(legacyCopy(EMAIL)); });
+    } else {
+      finish(legacyCopy(EMAIL));
+    }
+  }
+  function placeEmailPop(anchor) {
+    var rect = anchor.getBoundingClientRect();
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var w = emailPop.offsetWidth, h = emailPop.offsetHeight;
+    var left = rect.left;
+    if (left + w > vw - 12) left = vw - w - 12;
+    if (left < 12) left = 12;
+    var top = rect.bottom + 10;
+    if (top + h > vh - 12) top = rect.top - h - 10;
+    if (top < 12) top = 12;
+    emailPop.style.left = Math.round(left) + 'px';
+    emailPop.style.top = Math.round(top) + 'px';
+  }
+  function openEmailPop(anchor) {
+    if (!emailPop) return;
+    emailPopTrigger = anchor;
+    emailPop.hidden = false;
+    placeEmailPop(anchor);
+    requestAnimationFrame(function () { emailPop.classList.add('open'); });
+    var first = emailPopFormBtn || emailPop.querySelector('.btn');
+    if (first) { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } }
+  }
+  function closeEmailPop(restoreFocus) {
+    if (!emailPop || emailPop.hidden) return;
+    emailPop.classList.remove('open');
+    emailPop.hidden = true;
+    if (restoreFocus && emailPopTrigger && document.contains(emailPopTrigger)) {
+      try { emailPopTrigger.focus({ preventScroll: true }); } catch (e) {}
+    }
+    emailPopTrigger = null;
+  }
+  if (emailPopClose) emailPopClose.addEventListener('click', function () { closeEmailPop(true); });
+  document.addEventListener('keydown', function (e) {
+    if ((e.key === 'Escape' || e.key === 'Esc') && emailPop && !emailPop.hidden) {
+      e.preventDefault();
+      closeEmailPop(true);
+    }
+  });
+  document.addEventListener('pointerdown', function (e) {
+    if (!emailPop || emailPop.hidden) return;
+    if (emailPop.contains(e.target)) return;
+    if (emailPopTrigger && (emailPopTrigger === e.target || emailPopTrigger.contains(e.target))) return;
+    closeEmailPop(false);
+  });
+  window.addEventListener('resize', function () {
+    if (emailPop && !emailPop.hidden && emailPopTrigger) placeEmailPop(emailPopTrigger);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('a[data-email-link]'), function (link) {
+    link.addEventListener('click', function (e) {
+      if (!isDesktopPointer()) return; // mobile: default mailto opens the mail app
+      e.preventDefault();
+      copyEmail(function () { openEmailPop(link); });
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.email-copy-btn'), function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      copyEmail();
+    });
+  });
+  if (emailPopFormBtn) emailPopFormBtn.addEventListener('click', function () {
+    closeEmailPop(false);
+    var nameEl = document.getElementById('fName');
+    var view = document.getElementById('formView');
+    var done = document.getElementById('doneView');
+    if (view && done && view.style.display === 'none') {
+      done.classList.remove('show');
+      view.style.display = '';
+    }
+    if (!nameEl) return;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    nameEl.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    try { nameEl.focus({ preventScroll: true }); } catch (e) { nameEl.focus(); }
   });
 
   /* ---------------- Lead form (FormSubmit email + localStorage backup) ---------------- */
