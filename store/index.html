@@ -288,6 +288,23 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 @media (max-width: 1000px) { .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .feature-grid { grid-template-columns: 1fr; } }
 
+/* Shorts (영상으로 30초 만에 보기) */
+.shorts-band { background: radial-gradient(700px 380px at 85% -10%, rgba(36,86,230,.35), transparent 62%), linear-gradient(160deg, #071426 0%, #0C2142 100%); color: #fff; }
+.shorts-band .section-tag { background: rgba(255,255,255,.10); color: #9FC0FF; }
+.shorts-band .section-head h2 { color: #fff; }
+.shorts-band .section-head p { color: rgba(255,255,255,.72); }
+.shorts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; max-width: 720px; margin: 0 auto; align-items: start; }
+.short-card { background: var(--card); color: var(--ink); border-radius: var(--radius-l); overflow: hidden; box-shadow: 0 26px 50px -22px rgba(2,8,20,.65); display: flex; flex-direction: column; border: 1px solid rgba(255,255,255,.08); }
+.short-frame { position: relative; width: 100%; aspect-ratio: 9 / 16; background: #040B16; }
+.short-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+.short-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 6px; }
+.short-badge { align-self: flex-start; font-size: 11.5px; font-weight: 800; letter-spacing: .03em; color: var(--primary-dark); background: var(--primary-soft); padding: 4px 10px; border-radius: 999px; }
+.short-body h3 { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.36; }
+.short-body p { font-size: 13.5px; color: var(--body); line-height: 1.55; }
+.short-link { margin-top: 4px; align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; font-size: 13.5px; font-weight: 700; color: var(--primary-dark); }
+.short-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 720px) { .shorts-grid { grid-template-columns: 1fr; max-width: 400px; gap: 18px; } }
+
 /* Calculator */
 .calc-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: stretch; }
 .calc-panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-l); padding: 32px; box-shadow: var(--shadow-m); }
@@ -383,7 +400,7 @@ input[type="range"].slider::-moz-range-thumb { width: 22px; height: 22px; border
 .form-field input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(36,86,230,.13); }
 .form-privacy { margin-top: 14px; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
 .form-field.hp { position: absolute; left: -9999px; top: -9999px; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
-.form-card .btn-primary { margin-top: 18px; height: 54px; font-size: 16.5px; }
+.form-card #leadSubmit { margin-top: 18px; height: 54px; font-size: 16.5px; }
 .form-card .btn-primary[disabled] { opacity: .72; cursor: wait; box-shadow: none; }
 .form-done { display: none; text-align: center; padding: 22px 0 6px; }
 .form-done.show { display: block; animation: pop .35s ease; }
@@ -400,8 +417,8 @@ input[type="range"].slider::-moz-range-thumb { width: 22px; height: 22px; border
 .done-summary div { display: flex; justify-content: space-between; gap: 12px; }
 .done-summary span { color: var(--muted); font-weight: 600; }
 .done-summary b { font-weight: 700; text-align: right; }
-.done-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
-.done-actions .btn { font-size: 14.5px; padding: 0 12px; }
+.done-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; align-items: stretch; }
+.done-actions .btn { font-size: 14.5px; padding: 0 12px; margin: 0; height: 52px; align-self: stretch; }
 .done-actions .full { grid-column: 1 / -1; }
 .done-reset { margin-top: 14px; background: none; border: 0; color: var(--muted); font-size: 13px; text-decoration: underline; cursor: pointer; }
 @media (max-width: 900px) { .contact-wrap { grid-template-columns: 1fr; } .contact-info, .form-card { padding: 26px; } }
@@ -455,9 +472,9 @@ dialog.sheet::backdrop { background: rgba(4,12,26,.55); backdrop-filter: blur(3p
 .email-pop-head { display: flex; align-items: flex-start; gap: 10px; }
 .email-pop-ico { width: 30px; height: 30px; border-radius: 50%; background: var(--mint-soft); color: var(--mint); display: grid; place-items: center; flex: none; margin-top: 1px; }
 .email-pop-ico svg { width: 16px; height: 16px; }
-.email-pop-title { font-size: 14px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.5; padding-right: 24px; }
-.email-pop-title .addr { display: inline-block; padding: 1px 6px; border-radius: 6px; background: var(--primary-soft); color: var(--primary-dark); font-weight: 800; word-break: break-all; }
-.email-pop-sub { margin-top: 3px; font-size: 12px; color: var(--muted); font-weight: 500; }
+.email-pop-title { font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.45; padding-right: 24px; }
+.email-pop-addr { display: inline-block; margin-top: 5px; padding: 3px 8px; border-radius: 7px; background: var(--primary-soft); color: var(--primary-dark); font-size: 13.5px; font-weight: 800; letter-spacing: -0.01em; }
+.email-pop-sub { margin-top: 5px; font-size: 12px; color: var(--muted); font-weight: 500; }
 .email-pop-close { position: absolute; top: 9px; right: 9px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: transparent; color: var(--muted); font-size: 20px; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0; }
 .email-pop-close:hover { background: #F1F4F9; color: var(--ink); }
 .email-pop-actions { display: flex; flex-direction: column; gap: 7px; margin-top: 13px; }
@@ -844,6 +861,41 @@ dialog.sheet::backdrop { background: rgba(4,12,26,.55); backdrop-filter: blur(3p
   </div>
 </section>
 
+<!-- ============================ SHORTS ============================ -->
+<section class="section shorts-band" id="shorts">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="section-tag">영상으로 30초 만에 보기</span>
+      <h2>말보다 빠르게, 쇼츠로 확인하세요</h2>
+      <p>점심 피크 주문 폭주 대응부터 매장비서 6가지 핵심 기능까지, 30초 영상 2개로 정리했습니다.</p>
+    </div>
+    <div class="shorts-grid">
+      <article class="short-card reveal">
+        <div class="short-frame">
+          <iframe src="https://www.youtube.com/embed/WxCCj97STVU?rel=0" title="점심 피크 주문 폭주, 아직도 손으로 누르세요? — 매장비서 쇼츠" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+        <div class="short-body">
+          <span class="short-badge">v8 쇼츠 · 주문 폭주 편</span>
+          <h3>점심 피크 주문 폭주, 아직도 손으로 누르세요?</h3>
+          <p>10개+ 배달앱 자동 수락 · 49~65개 배달대행사 자동 배차를 2인 대화극으로 30초 만에 보여 드립니다.</p>
+          <a class="short-link" href="https://www.youtube.com/shorts/WxCCj97STVU" target="_blank" rel="noopener">유튜브에서 크게 보기 ↗</a>
+        </div>
+      </article>
+      <article class="short-card reveal">
+        <div class="short-frame">
+          <iframe src="https://www.youtube.com/embed/2186q38cRYE?rel=0" title="매장비서 6가지 핵심 기능 총정리 — 매장비서 쇼츠" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+        <div class="short-body">
+          <span class="short-badge">v5 쇼츠 · 핵심 기능 편</span>
+          <h3>매장비서 6가지 핵심 기능 총정리</h3>
+          <p>배달 자동화, AI 리뷰·원산지, 통합 매출, 후불 배달료 선충전까지 핵심 기능 6가지를 한 번에 정리했습니다.</p>
+          <a class="short-link" href="https://www.youtube.com/shorts/2186q38cRYE" target="_blank" rel="noopener">유튜브에서 크게 보기 ↗</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
 <!-- ============================ REVENUE SIMULATION ============================ -->
 <section class="section alt" id="calc">
   <div class="wrap">
@@ -1124,7 +1176,8 @@ dialog.sheet::backdrop { background: rgba(4,12,26,.55); backdrop-filter: blur(3p
   <div class="email-pop-head">
     <span class="email-pop-ico" aria-hidden="true"><svg><use href="#i-check"/></svg></span>
     <div>
-      <div class="email-pop-title" id="emailPopTitle">이메일 주소(<span class="addr num">nkjs2580@naver.com</span>)를 복사했어요!</div>
+      <div class="email-pop-title" id="emailPopTitle">이메일 주소를 복사했어요!</div>
+      <div class="email-pop-addr num">nkjs2580@naver.com</div>
       <div class="email-pop-sub">원하는 방식으로 이어서 문의해 주세요.</div>
     </div>
   </div>
@@ -1266,7 +1319,7 @@ dialog.sheet::backdrop { background: rgba(4,12,26,.55); backdrop-filter: blur(3p
     emailToastText.textContent = msg || '이메일 복사됨';
     emailToast.classList.add('show');
     clearTimeout(emailToastTimer);
-    emailToastTimer = setTimeout(function () { emailToast.classList.remove('show'); }, 2400);
+    emailToastTimer = setTimeout(function () { emailToast.classList.remove('show'); }, 3200);
   }
   function copyEmail(done) {
     var finish = function (ok) {
@@ -1407,7 +1460,7 @@ dialog.sheet::backdrop { background: rgba(4,12,26,.55); backdrop-filter: blur(3p
       if (idle) submitBtn.innerHTML = idle;
     }
   }
-  function showDone(lead, result) {
+  function showDone(lead, result, detail) {
     var rows = [
       ['지사 / 업체명', lead.name],
       ['지역', lead.region],
@@ -1442,6 +1495,13 @@ dialog.sheet::backdrop { background: rgba(4,12,26,.55); backdrop-filter: blur(3p
     } else {
       doneTitle.textContent = '자동 전송이 지연되고 있습니다';
       doneDesc.textContent = '신청 내용은 이 기기에 저장되었습니다. 아래 전화·문자·이메일 버튼으로 바로 보내 주세요.';
+      var fb = document.createElement('b');
+      fb.textContent = '자동 전송 서버가 잠시 응답하지 않습니다';
+      var fs = document.createElement('span');
+      fs.textContent = '접수 내용은 저장되어 있습니다. 아래 전화·문자·이메일 버튼으로 보내 주시면 바로 확인하겠습니다.';
+      doneNotice.appendChild(fb); doneNotice.appendChild(fs);
+      doneNotice.hidden = false;
+      if (detail) console.warn('[매장비서 상담폼] 실패 원인:', detail);
     }
     var body = '[매장비서 협력사 상담 신청]\n' +
       '업체/지사명: ' + lead.name + '\n' +
@@ -1455,27 +1515,38 @@ dialog.sheet::backdrop { background: rgba(4,12,26,.55); backdrop-filter: blur(3p
     doneView.classList.add('show');
     doneView.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
+  var FORMSUBMIT_TIMEOUT_MS = 9000;
   function sendLead(lead) {
-    var payload = {
-      _subject: '[매장비서 협력 문의] ' + lead.name,
-      _template: 'table',
-      _captcha: 'false',
-      _honey: honeyEl ? honeyEl.value : '',
-      '지사 / 업체명': lead.name,
-      '지역': lead.region,
-      '연락처': lead.phone,
-      '보유 매장 수': lead.stores ? nf.format(lead.stores) + '곳' : '미입력',
-      '접수 시각': new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })
-    };
-    return fetch(FORMSUBMIT_ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(payload)
-    }).then(function (res) {
-      return res.json().catch(function () { return {}; }).then(function (data) {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+    /* FormData(multipart) + Accept only: CORS preflight를 피해 어떤 브라우저에서도 바로 전송됩니다. */
+    var fd = new FormData();
+    fd.append('_subject', '[매장비서 협력 문의] ' + lead.name);
+    fd.append('_template', 'table');
+    fd.append('_captcha', 'false');
+    fd.append('_honey', honeyEl ? honeyEl.value : '');
+    fd.append('지사 / 업체명', lead.name);
+    fd.append('지역', lead.region);
+    fd.append('연락처', lead.phone);
+    fd.append('보유 매장 수', lead.stores ? nf.format(lead.stores) + '곳' : '미입력');
+    fd.append('접수 시각', new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }));
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, FORMSUBMIT_TIMEOUT_MS) : null;
+    var opts = { method: 'POST', headers: { 'Accept': 'application/json' }, body: fd };
+    if (ctrl) opts.signal = ctrl.signal;
+    return fetch(FORMSUBMIT_ENDPOINT, opts).then(function (res) {
+      return res.text().then(function (text) {
+        var data = null;
+        try { data = JSON.parse(text); } catch (err) { data = null; }
+        if (!res.ok || !data) {
+          throw new Error('FormSubmit HTTP ' + res.status + (text ? ' · ' + text.slice(0, 200) : ''));
+        }
         return data;
       });
+    }).then(function (data) {
+      if (timer) clearTimeout(timer);
+      return data;
+    }, function (err) {
+      if (timer) clearTimeout(timer);
+      throw err;
     });
   }
   if (form) form.addEventListener('submit', function (e) {
@@ -1516,8 +1587,10 @@ dialog.sheet::backdrop { background: rgba(4,12,26,.55); backdrop-filter: blur(3p
       } else {
         throw new Error(msg || 'send failed');
       }
-    }).catch(function () {
-      showDone(lead, 'failed');
+    }).catch(function (err) {
+      var detail = (err && err.message) ? err.message : String(err);
+      console.error('[매장비서 상담폼] 자동 전송 실패:', detail);
+      showDone(lead, 'failed', detail);
     }).then(function () {
       submitting = false;
       setSending(false);
