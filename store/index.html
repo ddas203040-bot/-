@@ -374,7 +374,9 @@ input[type="range"].slider::-moz-range-thumb { width: 22px; height: 22px; border
 .form-field input::placeholder { color: #A5B1C4; }
 .form-field input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(36,86,230,.13); }
 .form-privacy { margin-top: 14px; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.form-field.hp { position: absolute; left: -9999px; top: -9999px; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
 .form-card .btn-primary { margin-top: 18px; height: 54px; font-size: 16.5px; }
+.form-card .btn-primary[disabled] { opacity: .72; cursor: wait; box-shadow: none; }
 .form-done { display: none; text-align: center; padding: 22px 0 6px; }
 .form-done.show { display: block; animation: pop .35s ease; }
 @keyframes pop { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
@@ -382,6 +384,10 @@ input[type="range"].slider::-moz-range-thumb { width: 22px; height: 22px; border
 .done-ico svg { width: 32px; height: 32px; }
 .form-done h4 { font-size: 22px; font-weight: 800; letter-spacing: -0.03em; }
 .form-done p { margin-top: 8px; color: var(--body); font-size: 14.5px; }
+.form-done p.done-sent { color: var(--ink-soft); font-weight: 600; }
+.done-notice { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--amber-soft); border: 1px solid #F1D7A6; color: #8A5200; font-size: 13.5px; font-weight: 600; line-height: 1.55; text-align: left; }
+.done-notice b { display: block; font-weight: 800; color: #6E4000; }
+.done-notice span { display: block; margin-top: 2px; font-weight: 500; }
 .done-summary { margin-top: 18px; text-align: left; background: #F6F8FC; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 .done-summary div { display: flex; justify-content: space-between; gap: 12px; }
 .done-summary span { color: var(--muted); font-weight: 600; }
@@ -955,6 +961,10 @@ dialog.sheet::backdrop { background: rgba(4,12,26,.55); backdrop-filter: blur(3p
           <h3>상담 신청서</h3>
           <p class="f-desc">지사·업체명과 연락처를 남겨 주시면 빠르게 연락드립니다.</p>
           <form id="leadForm" novalidate>
+            <div class="form-field hp" aria-hidden="true">
+              <label for="fHoney">이 칸은 비워 두세요</label>
+              <input id="fHoney" name="_honey" type="text" tabindex="-1" autocomplete="off">
+            </div>
             <div class="form-grid">
               <div class="form-field">
                 <label for="fName">지사 / 업체명 <span class="req">*</span></label>
@@ -974,10 +984,10 @@ dialog.sheet::backdrop { background: rgba(4,12,26,.55); backdrop-filter: blur(3p
               </div>
             </div>
             <p class="form-privacy">
-              입력하신 내용은 상담 확인 목적으로만 사용하며, 이 페이지의 브라우저(기기)에만 저장되고 외부로 자동 전송되지 않습니다.
-              접수 후 전화·문자·이메일로 바로 보내실 수 있습니다.
+              입력하신 내용은 상담 확인 목적으로만 사용하며 nkjs2580@naver.com으로 자동 전송됩니다.
+              전송이 어려운 경우를 대비해 이 브라우저(기기)에도 함께 저장되며, 접수 후 전화·문자·이메일로 바로 보내실 수 있습니다.
             </p>
-            <button class="btn btn-primary btn-block" type="submit">
+            <button class="btn btn-primary btn-block" id="leadSubmit" type="submit">
               상담 신청하기
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </button>
@@ -986,8 +996,9 @@ dialog.sheet::backdrop { background: rgba(4,12,26,.55); backdrop-filter: blur(3p
 
         <div class="form-done" id="doneView" role="status" aria-live="polite">
           <div class="done-ico"><svg aria-hidden="true"><use href="#i-check"/></svg></div>
-          <h4>상담 신청이 접수되었습니다</h4>
-          <p>아래 내용을 확인해 주세요. 더 빠른 안내를 원하시면 전화하시거나, 신청 내용을 문자·이메일로 바로 보내실 수 있습니다.</p>
+          <h4 id="doneTitle">상담 신청이 접수되었습니다</h4>
+          <p id="doneDesc">상담 신청이 nkjs2580@naver.com으로 전송되었습니다.</p>
+          <div class="done-notice" id="doneNotice" hidden></div>
           <div class="done-summary" id="doneSummary"></div>
           <div class="done-actions">
             <a class="btn btn-primary" href="tel:01055707287"><svg aria-hidden="true"><use href="#i-call"/></svg> 전화 상담</a>
@@ -1188,15 +1199,22 @@ dialog.sheet::backdrop { background: rgba(4,12,26,.55); backdrop-filter: blur(3p
     }
   });
 
-  /* ---------------- Lead form (localStorage) ---------------- */
+  /* ---------------- Lead form (FormSubmit email + localStorage backup) ---------------- */
   var STORAGE_KEY = 'storebs_partner_leads_v1';
+  var FORMSUBMIT_ENDPOINT = 'https://formsubmit.co/ajax/nkjs2580@naver.com';
   var form = document.getElementById('leadForm');
   var formView = document.getElementById('formView');
   var doneView = document.getElementById('doneView');
+  var doneTitle = document.getElementById('doneTitle');
+  var doneDesc = document.getElementById('doneDesc');
+  var doneNotice = document.getElementById('doneNotice');
   var doneSummary = document.getElementById('doneSummary');
   var doneSms = document.getElementById('doneSms');
   var doneMail = document.getElementById('doneMail');
   var resetBtn = document.getElementById('resetForm');
+  var submitBtn = document.getElementById('leadSubmit');
+  var honeyEl = document.getElementById('fHoney');
+  var submitting = false;
 
   function loadLeads() {
     try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (e) { return []; }
@@ -1220,7 +1238,19 @@ dialog.sheet::backdrop { background: rgba(4,12,26,.55); backdrop-filter: blur(3p
     if (isNaN(v) || v < 0) return 0;
     return Math.min(9999, v);
   }
-  function showDone(lead) {
+  function setSending(on) {
+    if (!submitBtn) return;
+    if (on) {
+      if (!submitBtn.getAttribute('data-idle-html')) submitBtn.setAttribute('data-idle-html', submitBtn.innerHTML);
+      submitBtn.disabled = true;
+      submitBtn.textContent = '전송 중...';
+    } else {
+      submitBtn.disabled = false;
+      var idle = submitBtn.getAttribute('data-idle-html');
+      if (idle) submitBtn.innerHTML = idle;
+    }
+  }
+  function showDone(lead, result) {
     var rows = [
       ['지사 / 업체명', lead.name],
       ['지역', lead.region],
@@ -1235,6 +1265,27 @@ dialog.sheet::backdrop { background: rgba(4,12,26,.55); backdrop-filter: blur(3p
       div.appendChild(s); div.appendChild(b);
       doneSummary.appendChild(div);
     });
+    doneNotice.hidden = true;
+    doneNotice.innerHTML = '';
+    doneDesc.className = '';
+    if (result === 'sent') {
+      doneTitle.textContent = '상담 신청이 접수되었습니다';
+      doneDesc.textContent = '상담 신청이 ' + EMAIL + '으로 전송되었습니다. 확인 후 빠르게 연락드리겠습니다.';
+      doneDesc.className = 'done-sent';
+    } else if (result === 'activation') {
+      doneTitle.textContent = '상담 신청이 접수되었습니다';
+      doneDesc.textContent = '상담 신청이 ' + EMAIL + '으로 전송되었습니다.';
+      doneDesc.className = 'done-sent';
+      var nb = document.createElement('b');
+      nb.textContent = '최초 1회 수신함 인증 후 정상 발송됩니다.';
+      var ns = document.createElement('span');
+      ns.textContent = EMAIL + ' 수신함(스팸함 포함)으로 온 인증 메일에서 Activate Form을 눌러 주세요.';
+      doneNotice.appendChild(nb); doneNotice.appendChild(ns);
+      doneNotice.hidden = false;
+    } else {
+      doneTitle.textContent = '자동 전송이 지연되고 있습니다';
+      doneDesc.textContent = '신청 내용은 이 기기에 저장되었습니다. 아래 전화·문자·이메일 버튼으로 바로 보내 주세요.';
+    }
     var body = '[매장비서 협력사 상담 신청]\n' +
       '업체/지사명: ' + lead.name + '\n' +
       '지역: ' + lead.region + '\n' +
@@ -1245,9 +1296,34 @@ dialog.sheet::backdrop { background: rgba(4,12,26,.55); backdrop-filter: blur(3p
     doneMail.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('[매장비서 협력사 상담 신청] ' + lead.name + ' / ' + lead.region) + '&body=' + encodeURIComponent(body);
     formView.style.display = 'none';
     doneView.classList.add('show');
+    doneView.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function sendLead(lead) {
+    var payload = {
+      _subject: '[매장비서 협력 문의] ' + lead.name,
+      _template: 'table',
+      _captcha: 'false',
+      _honey: honeyEl ? honeyEl.value : '',
+      '지사 / 업체명': lead.name,
+      '지역': lead.region,
+      '연락처': lead.phone,
+      '보유 매장 수': lead.stores ? nf.format(lead.stores) + '곳' : '미입력',
+      '접수 시각': new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })
+    };
+    return fetch(FORMSUBMIT_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return data;
+      });
+    });
   }
   if (form) form.addEventListener('submit', function (e) {
     e.preventDefault();
+    if (submitting) return;
     var nameEl = document.getElementById('fName');
     var regionEl = document.getElementById('fRegion');
     var phoneEl = document.getElementById('fPhone');
@@ -1272,12 +1348,28 @@ dialog.sheet::backdrop { background: rgba(4,12,26,.55); backdrop-filter: blur(3p
       createdAt: new Date().toISOString()
     };
     saveLead(lead);
-    showDone(lead);
-    doneView.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    submitting = true;
+    setSending(true);
+    sendLead(lead).then(function (data) {
+      var msg = String((data && data.message) || '');
+      if (String(data && data.success) === 'true') {
+        showDone(lead, 'sent');
+      } else if (/activat/i.test(msg)) {
+        showDone(lead, 'activation');
+      } else {
+        throw new Error(msg || 'send failed');
+      }
+    }).catch(function () {
+      showDone(lead, 'failed');
+    }).then(function () {
+      submitting = false;
+      setSending(false);
+    });
   });
   if (resetBtn) resetBtn.addEventListener('click', function () {
     form.reset();
     doneView.classList.remove('show');
+    doneNotice.hidden = true;
     formView.style.display = '';
     document.getElementById('fName').focus();
   });
